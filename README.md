@@ -175,7 +175,7 @@ The export has one row per dataset with the exact ANN input features, one measur
 
 ### Step F — Retraining is a later, explicit decision
 
-The new advisor does **not** silently update the original ANN weights or claim an improvement. Use an independent, dataset-family-grouped validation set and compare old ANN, symbolic and hybrid performance. The existing legacy feedback trainer lives under `mladvisor_feedback/`. To use those tools, restore/import data into `mladvisor_feedback/db/annX.sqlite` explicitly (use `--db` for both import and merge), install its own requirements and run its retraining commands after reviewing the data. Its models are separate; it does not replace the root saved ANN models used by the hybrid advisor. Legacy retraining can count merged examples among initial scores; manual retraining may be needed; no automatic promotion to the root ANN. See its original README.
+The new advisor does **not** silently update the original ANN weights or claim an improvement. Use an independent, dataset-family-grouped validation set and compare old ANN, symbolic and hybrid performance. The existing legacy feedback trainer lives under `mladvisor_feedback/`. To use those tools, restore/import data into the shared `database/annX.sqlite` files, install its own requirements and run its retraining commands after reviewing the data. Its models are separate; it does not replace the root saved ANN models used by the hybrid advisor. Legacy retraining can count merged examples among initial scores; manual retraining may be needed; no automatic promotion to the root ANN. See its original README.
 
 ## 5. Restore your datasets
 

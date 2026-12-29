@@ -2,18 +2,18 @@
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
-DATA, DB, MODELS = RACINE / "data", RACINE / "db", RACINE / "models"
+DATA, DB, MODELS = RACINE.parent / "data", RACINE.parent / "database", RACINE / "models"
 
 # sens : "min" = plus petit est meilleur ; min_algos : scores nécessaires dans un feedback
 TACHES = {
-    "ann1": dict(nom="regression", csv="advisor_training_table_regression_aug.csv",
+    "ann1": dict(nom="regression", csv="Regression/advisor_training_table_regression_aug.csv",
                  sens="min", min_algos=2, couches=[64, 32], dropouts=[0.2, 0], graines=3),
-    "ann2": dict(nom="clustering", csv="clustering_evaluation.csv",
+    "ann2": dict(nom="clustering", csv="Clustering/clustering_evaluation.csv",
                  sens="max", min_algos=1, couches=[64, 32], dropouts=[0.2, 0], graines=3),
-    "ann3": dict(nom="classification", csv="classification_evaluation.csv",
+    "ann3": dict(nom="classification", csv="Classification/classification_evaluation.csv",
                  sens="max", min_algos=2, couches=[64, 64, 32, 16], dropouts=[0.2, 0.2, 0, 0],
                  graines=5, temperature=0.1),
-    "ann4": dict(nom="anomalies", csv="meta_adbench_4algos.csv",
+    "ann4": dict(nom="anomalies", csv="anomaly/meta_adbench_4algos.csv",
                  sens="max", min_algos=2, couches=[64, 32], dropouts=[0.3, 0], graines=3),
 }
 
