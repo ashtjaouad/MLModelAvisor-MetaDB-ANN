@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>MLModelAdvisor | Hybrid Expert System</title>
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark"><span></span><span></span><span></span><span></span></div><div><strong>MLModelAdvisor</strong><small>Hybrid expert system</small></div></div>
+    <nav aria-label="Main navigation">
+      <button class="nav active" data-page="advisor"><span class="nav-icon">✳</span>Algorithm advisor</button>
+      <button class="nav" data-page="feedback"><span class="nav-icon">▤</span>Feedback &amp; MetaDB</button>
+      <button class="nav" data-page="status"><span class="nav-icon">◇</span>System status</button>
+    </nav>
+    <div class="side-bottom"><div class="pipeline-label">DECISION ENGINE</div><div class="side-stack"><span class="side-dot blue"></span> Symbolic knowledge base<small>40 editable rules</small></div><div class="side-stack"><span class="side-dot violet"></span> Original ANN models<small>4 task-specific models</small></div><div class="side-stack"><span class="side-dot green"></span> MetaDB feedback<small>Reviewed measurements</small></div><div class="local"><span class="live-dot"></span> Local workspace</div></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div class="breadcrumb">Workspace <span>/</span> <strong id="current-page">Algorithm advisor</strong></div><div class="local-pill"><span class="live-dot"></span> Running locally</div></header>
+    <main>
+      <section id="page-advisor" class="page active">
+        <div class="page-head"><div><h1>Algorithm advisor</h1><p>Choose a learning task and get a ranked, explainable recommendation.</p></div><button id="example-btn" class="outline">Try manual example <span>↗</span></button></div>
+        <div class="advisor-grid">
+          <section class="panel setup">
+            <div class="panel-head"><h2>Problem setup</h2><span class="step-text">Configure input</span></div>
+            <div class="section">
+              <label class="field-title">Learning task</label>
+              <div id="task-options" class="task-grid">
+                <button class="task active" data-task="classification"><span class="task-icon classifier">◈</span><span><strong>Classification</strong><small>Predict categories</small></span><span class="check">✓</span></button>
+                <button class="task" data-task="regression"><span class="task-icon regression">↗</span><span><strong>Regression</strong><small>Predict numbers</small></span><span class="check">✓</span></button>
+                <button class="task" data-task="clustering"><span class="task-icon clustering">∷</span><span><strong>Clustering</strong><small>Find groups</small></span><span class="check">✓</span></button>
+                <button class="task" data-task="anomaly"><span class="task-icon anomaly">⌁</span><span><strong>Anomaly detection</strong><small>Detect outliers</small></span><span class="check">✓</span></button>
+              </div>
+            </div>
+            <div class="section">
+              <label class="field-title">Dataset input</label>
+              <div class="segmented" id="input-options"><button data-input="csv" class="active">Upload CSV</button><button data-input="manual">Manual profile</button></div>
+              <div id="csv-fields">
+                <label class="dropzone" id="dropzone" for="csv-file"><span class="upload-icon">↑</span><strong id="file-title">Choose or drop a CSV file</strong><small id="file-subtitle">CSV with column headers · up to 25 MB</small><input id="csv-file" type="file" accept=".csv,text/csv" hidden></label>
+                <div id="file-error" class="error hidden"></div>
+                <div id="columns-fields" class="hidden"><div id="target-wrap"><label for="target">Target column</label><select id="target"><option value="">Select target</option></select></div><div id="label-wrap" class="hidden"><label for="reference-label">Reference label (optional, excluded from input)</label><select id="reference-label"><option value="">No reference label</option></select></div></div>
+                <div id="csv-k-wrap" class="hidden"><label for="csv-k">Number of clusters</label><input type="number" id="csv-k" min="2" step="1" value="3"></div>
+              </div>
+              <div id="manual-fields" class="hidden">
+                <div class="fields-grid"><label>Observations<input id="n-samples" type="number" min="2" value="1000"></label><label>Predictor columns<input id="n-features" type="number" min="1" value="20"></label><label>Numeric fraction (0–1)<input id="numeric-fraction" type="number" min="0" max="1" step=".01" placeholder="Unknown" value="1"></label><label>Missing fraction (0–1)<input id="missing-fraction" type="number" min="0" max="1" step=".01" placeholder="Unknown" value="0"></label></div>
+                <div id="class-fields" class="fields-grid"><label>Number of classes<input id="class-count" type="number" min="2" value="2"></label><label>Smallest class fraction<input id="minority-fraction" type="number" min="0" max="1" step=".01" value=".3" placeholder="Unknown"></label></div>
+                <div id="manual-k-wrap" class="hidden"><label>Number of clusters<input id="manual-k" type="number" min="2" value="3"></label></div>
+              </div>
+            </div>
+            <div class="section">
+              <label class="field-title">Recommendation mode</label>
+              <div class="segmented mode-options"><button data-mode="hybrid" class="active">Hybrid</button><button data-mode="symbolic">Symbolic</button><button data-mode="ann">ANN only</button></div>
+              <p class="help" id="mode-help">Combine your colleague's ANN predictions with explainable expert rules.</p>
+              <div id="weight-wrap"><div class="range-label"><label for="weight">Symbolic weight</label><strong id="weight-value">35%</strong></div><input id="weight" type="range" min="0" max="100" value="35"><div class="range-ends"><span>ANN-led</span><span>Rules-led</span></div></div>
+            </div>
+            <details class="section advanced"><summary>Advanced preferences</summary><div class="advanced-body"><label id="pattern-label" for="pattern">Known data relationship</label><select id="pattern"></select><label for="budget">Compute budget</label><select id="budget"><option value="normal">Normal</option><option value="tight">Limited</option></select><label class="check-label"><input type="checkbox" id="interpretable"> Prefer interpretable algorithms</label><label class="check-label"><input type="checkbox" id="preprocessing" checked> Allow preprocessing</label><label class="check-label" id="strict-wrap"><input type="checkbox" id="strict"> Require ANN; do not fall back</label><label class="field-title">Exclude candidate algorithms</label><div id="exclusions" class="exclusions"></div></div></details>
+            <div class="run-area"><button id="run" class="primary run-button">Analyze dataset <span>→</span></button><div id="run-error" class="error hidden"></div></div>
+          </section>
+          <div class="results-col">
+            <section class="panel result-panel"><div class="panel-head"><h2>Recommendation</h2><span id="engine-badge" class="subtle-badge">Awaiting analysis</span></div>
+              <div id="empty-result" class="empty-result"><div class="empty-art"><div class="mini-node mn1"></div><div class="mini-node mn2"></div><div class="mini-node mn3"></div><div class="mini-node mn4"></div><div class="mini-core">ML</div><span></span><i></i></div><h3>Ready when you are</h3><p>Upload a dataset or enter a profile, then run the advisor to compare candidate algorithms.</p></div>
+              <div id="result-content" class="hidden"><div id="winner" class="winner"></div><div id="score-note" class="score-note"></div><div id="ranking" class="ranking"></div><div class="result-actions"><button id="download-json" class="outline">Download result JSON ↓</button></div></div>
+            </section>
+            <section id="explanation-panel" class="panel hidden"><div class="panel-head"><h2>Decision explanation</h2><span class="step-text">Rule trace</span></div><div id="explanation" class="explanation"></div></section>
+            <section id="meta-panel" class="panel hidden"><div class="panel-head"><h2>Dataset profile</h2><span class="step-text">Extracted facts</span></div><div id="meta-content" class="meta-content"></div></section><section id="warnings-panel" class="panel hidden"><div class="panel-head"><h2>Validation &amp; notes</h2></div><ul id="warnings" class="warnings"></ul></section>
+            <section id="feedback-panel" class="panel hidden"><div class="panel-head"><h2>Dataset feedback</h2><span class="step-text">Optional</span></div><div class="feedback-form"><p>How suitable is the recommendation? Your rating is stored separately from measured performance.</p><div class="rating-row" id="rating-buttons"><button data-rating="1">1</button><button data-rating="2">2</button><button data-rating="3">3</button><button data-rating="4">4</button><button data-rating="5">5</button></div><div class="range-ends"><span>Not suitable</span><span>Very suitable</span></div><label for="family">Dataset family (optional)</label><input id="family" placeholder="Use one ID for related dataset variants"><label class="check-label"><input id="consent" type="checkbox"> Retain meta-features and feedback locally; do not retain raw rows.</label><button id="stage" class="primary">Save feedback</button><div id="stage-message" class="message hidden"></div></div></section>
+          </div>
+        </div>
+      </section>
+      <section id="page-feedback" class="page">
+        <div class="page-head"><div><h1>Feedback &amp; MetaDB</h1><p>Collect real performance measurements, review them, and merge approved new datasets.</p></div><button id="refresh-feedback" class="outline">Refresh ↻</button></div>
+        <div class="feedback-grid"><section class="panel"><div class="panel-head"><h2>Staged datasets</h2><span id="submission-count" class="subtle-badge">0</span></div><div id="submissions" class="submissions"></div></section><section class="panel"><div class="panel-head"><h2>Review measurement</h2></div><div id="review-empty" class="empty-small">Select a staged dataset to record its measured algorithm results.</div><div id="review" class="review hidden"><div id="review-summary"></div><div class="info-note">Enter real test results only. Use the same documented evaluation protocol for all candidates. Do not merge datasets already present in training.</div><label for="protocol">Evaluation protocol</label><textarea id="protocol" rows="4" placeholder="Split/folds, metric, seed, preprocessing, algorithm implementation and version"></textarea><div id="measurements" class="measurements"></div><button id="record-scores" class="primary">Save measured scores</button><div class="merge-box"><label class="check-label"><input id="reviewed" type="checkbox"> I verified all measurements, the dataset is new, and the protocol is comparable.</label><button id="merge" class="primary green-btn">Merge into original MetaDB</button><p class="help">Merging is not automatic retraining. Existing ANN weights are unchanged.</p></div><div id="review-message" class="message hidden"></div></div></section></div>
+      </section>
+      <section id="page-status" class="page"><div class="page-head"><div><h1>System status</h1><p>Inspect the existing MetaDB files and export combined training tables.</p></div><button id="refresh-status" class="outline">Refresh ↻</button></div><div id="db-grid" class="db-grid"></div><section class="panel status-note"><h2>Model and training integrity</h2><p>The local advisor uses the original saved ANN weights and the new symbolic knowledge base. Approved measurements are appended to the matching SQLite MetaDB. New models are not activated automatically.</p><p>To restore missing databases, copy the original <code>ann1.sqlite</code> through <code>ann4.sqlite</code> into the project's <code>database/</code> folder. The exported CSV uses the merged wide-format schema.</p></section></section>
+    </main>
+    <footer>MLModelAdvisor <span>·</span> Research prototype <span>·</span> Recommendations require independent evaluation</footer>
+  </div>
+</div>
+</body>
+</html>

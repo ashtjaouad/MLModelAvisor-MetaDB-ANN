@@ -1,0 +1,714 @@
+{
+  "schema_version": 1,
+  "note": "Expert heuristic rules. Weights and thresholds are design assumptions, not learned probabilities or validated performance claims.",
+  "rules": [
+    {
+      "id": "CLA-01",
+      "task": "classification",
+      "when": [
+        {
+          "fact": "n_samples",
+          "op": "ge",
+          "value": 10000
+        }
+      ],
+      "effects": {
+        "Logistic Regression": 2,
+        "Naive Bayes": 2,
+        "Random Forest": 1,
+        "RBF SVM": -2,
+        "KNN": -1
+      },
+      "reason": "Large datasets favor scalable fitting/inference; kernel SVM and neighbor searches can be costly."
+    },
+    {
+      "id": "CLA-02",
+      "task": "classification",
+      "when": [
+        {
+          "fact": "n_samples",
+          "op": "le",
+          "value": 1000
+        },
+        {
+          "fact": "numeric_fraction",
+          "op": "eq",
+          "value": 1.0
+        }
+      ],
+      "effects": {
+        "KNN": 1,
+        "RBF SVM": 2,
+        "Random Forest": 1
+      },
+      "reason": "On smaller numeric datasets, flexible local/kernel models can be practical after scaling."
+    },
+    {
+      "id": "CLA-03",
+      "task": "classification",
+      "when": [
+        {
+          "fact": "features_per_sample",
+          "op": "ge",
+          "value": 0.5
+        }
+      ],
+      "effects": {
+        "Logistic Regression": 2,
+        "Naive Bayes": 1,
+        "KNN": -2,
+        "RBF SVM": -1
+      },
+      "reason": "High-dimensional sparse evidence favors regularized linear or simple probabilistic models; distances can become less informative."
+    },
+    {
+      "id": "CLA-04",
+      "task": "classification",
+      "when": [
+        {
+          "fact": "relationship",
+          "op": "eq",
+          "value": "linear"
+        }
+      ],
+      "effects": {
+        "Logistic Regression": 4,
+        "Naive Bayes": 1
+      },
+      "reason": "A stated near-linear class boundary favors a regularized linear classifier."
+    },
+    {
+      "id": "CLA-05",
+      "task": "classification",
+      "when": [
+        {
+          "fact": "relationship",
+          "op": "eq",
+          "value": "nonlinear"
+        }
+      ],
+      "effects": {
+        "Random Forest": 3,
+        "RBF SVM": 3,
+        "C4.5 Decision Tree": 1,
+        "Logistic Regression": -1
+      },
+      "reason": "Nonlinear interactions can be captured by trees or nonlinear kernels."
+    },
+    {
+      "id": "CLA-06",
+      "task": "classification",
+      "when": [
+        {
+          "fact": "prefer_interpretable",
+          "op": "eq",
+          "value": true
+        }
+      ],
+      "effects": {
+        "C4.5 Decision Tree": 3,
+        "Logistic Regression": 3,
+        "Naive Bayes": 1,
+        "RBF SVM": -2,
+        "Random Forest": -1
+      },
+      "reason": "A simple tree or coefficient-based model is easier to explain than a kernel or ensemble."
+    },
+    {
+      "id": "CLA-07",
+      "task": "classification",
+      "when": [
+        {
+          "fact": "runtime_budget",
+          "op": "eq",
+          "value": "tight"
+        }
+      ],
+      "effects": {
+        "Naive Bayes": 3,
+        "Logistic Regression": 2,
+        "C4.5 Decision Tree": 1,
+        "RBF SVM": -2,
+        "Random Forest": -1
+      },
+      "reason": "Tight runtime favors simpler learners; actual cost depends on implementation."
+    },
+    {
+      "id": "CLA-08",
+      "task": "classification",
+      "when": [
+        {
+          "fact": "mean_abs_corr",
+          "op": "ge",
+          "value": 0.65
+        }
+      ],
+      "effects": {
+        "Naive Bayes": -2,
+        "Random Forest": 1
+      },
+      "reason": "Strong predictor correlations can violate naive conditional-independence assumptions; this is only a proxy."
+    },
+    {
+      "id": "CLA-09",
+      "task": "classification",
+      "when": [
+        {
+          "fact": "numeric_fraction",
+          "op": "le",
+          "value": 0.5
+        }
+      ],
+      "effects": {
+        "C4.5 Decision Tree": 2,
+        "Naive Bayes": 1
+      },
+      "reason": "Categorical-rich data may suit explicit categorical tree/probability models with appropriate implementation."
+    },
+    {
+      "id": "CLA-10",
+      "task": "classification",
+      "when": [
+        {
+          "fact": "minority_fraction",
+          "op": "lt",
+          "value": 0.1
+        }
+      ],
+      "effects": {
+        "Random Forest": 1,
+        "Logistic Regression": 1
+      },
+      "reason": "Class imbalance requires evaluation beyond accuracy; these families can often use class weighting."
+    },
+    {
+      "id": "REG-01",
+      "task": "regression",
+      "when": [
+        {
+          "fact": "relationship",
+          "op": "eq",
+          "value": "linear"
+        }
+      ],
+      "effects": {
+        "Lasso": 4,
+        "GAM": 1,
+        "Random Forest": -1,
+        "XGBoost": -1
+      },
+      "reason": "Linear structure favors a regularized linear model."
+    },
+    {
+      "id": "REG-02",
+      "task": "regression",
+      "when": [
+        {
+          "fact": "relationship",
+          "op": "eq",
+          "value": "smooth"
+        }
+      ],
+      "effects": {
+        "GAM": 4,
+        "Lasso": 1
+      },
+      "reason": "Smooth additive structure favors generalized additive models."
+    },
+    {
+      "id": "REG-03",
+      "task": "regression",
+      "when": [
+        {
+          "fact": "relationship",
+          "op": "eq",
+          "value": "nonlinear"
+        }
+      ],
+      "effects": {
+        "Random Forest": 3,
+        "XGBoost": 3,
+        "Decision Tree": 1,
+        "Lasso": -2
+      },
+      "reason": "Nonlinear interactions favor tree-based models."
+    },
+    {
+      "id": "REG-04",
+      "task": "regression",
+      "when": [
+        {
+          "fact": "features_per_sample",
+          "op": "ge",
+          "value": 0.5
+        }
+      ],
+      "effects": {
+        "Lasso": 3,
+        "GAM": -1,
+        "Decision Tree": -1
+      },
+      "reason": "Many predictors relative to observations increase variance; sparse regularization may help."
+    },
+    {
+      "id": "REG-05",
+      "task": "regression",
+      "when": [
+        {
+          "fact": "max_target_corr",
+          "op": "ge",
+          "value": 0.8
+        }
+      ],
+      "effects": {
+        "Lasso": 2,
+        "GAM": 1
+      },
+      "reason": "Strong univariate target association can support simple regression, but does not prove linearity."
+    },
+    {
+      "id": "REG-06",
+      "task": "regression",
+      "when": [
+        {
+          "fact": "n_samples",
+          "op": "ge",
+          "value": 10000
+        }
+      ],
+      "effects": {
+        "Lasso": 2,
+        "XGBoost": 2,
+        "Random Forest": 1
+      },
+      "reason": "With larger datasets, scalable regularized/boosted methods are reasonable candidates."
+    },
+    {
+      "id": "REG-07",
+      "task": "regression",
+      "when": [
+        {
+          "fact": "prefer_interpretable",
+          "op": "eq",
+          "value": true
+        }
+      ],
+      "effects": {
+        "Lasso": 3,
+        "Decision Tree": 3,
+        "GAM": 2,
+        "Random Forest": -1,
+        "XGBoost": -2
+      },
+      "reason": "Coefficient, additive-term and small-tree explanations are easier to inspect than ensembles."
+    },
+    {
+      "id": "REG-08",
+      "task": "regression",
+      "when": [
+        {
+          "fact": "runtime_budget",
+          "op": "eq",
+          "value": "tight"
+        }
+      ],
+      "effects": {
+        "Lasso": 3,
+        "Decision Tree": 2,
+        "GAM": -1,
+        "Random Forest": -1,
+        "XGBoost": -2
+      },
+      "reason": "Simple models usually have lower tuning and prediction cost."
+    },
+    {
+      "id": "REG-09",
+      "task": "regression",
+      "when": [
+        {
+          "fact": "n_samples",
+          "op": "le",
+          "value": 500
+        },
+        {
+          "fact": "features_per_sample",
+          "op": "lt",
+          "value": 0.1
+        }
+      ],
+      "effects": {
+        "Lasso": 2,
+        "GAM": 1,
+        "Decision Tree": -1
+      },
+      "reason": "Small samples require caution with highly flexible and high-variance models."
+    },
+    {
+      "id": "REG-10",
+      "task": "regression",
+      "when": [
+        {
+          "fact": "numeric_fraction",
+          "op": "le",
+          "value": 0.5
+        }
+      ],
+      "effects": {
+        "Random Forest": 2,
+        "XGBoost": 2,
+        "Decision Tree": 1
+      },
+      "reason": "Tree methods can capture interactions among encoded categorical predictors; preprocessing still matters."
+    },
+    {
+      "id": "CLU-01",
+      "task": "clustering",
+      "when": [
+        {
+          "fact": "cluster_geometry",
+          "op": "eq",
+          "value": "compact"
+        }
+      ],
+      "effects": {
+        "K-Means": 4,
+        "Hierarchical Ward": 3,
+        "BIRCH": 2
+      },
+      "reason": "Compact approximately spherical clusters suit centroid and Ward objectives."
+    },
+    {
+      "id": "CLU-02",
+      "task": "clustering",
+      "when": [
+        {
+          "fact": "cluster_geometry",
+          "op": "eq",
+          "value": "elliptical"
+        }
+      ],
+      "effects": {
+        "Gaussian Mixture": 4,
+        "K-Means": -1
+      },
+      "reason": "Elliptical clusters can favor flexible Gaussian covariance components."
+    },
+    {
+      "id": "CLU-03",
+      "task": "clustering",
+      "when": [
+        {
+          "fact": "cluster_geometry",
+          "op": "eq",
+          "value": "nonconvex"
+        }
+      ],
+      "effects": {
+        "Spectral Clustering": 5,
+        "K-Means": -3,
+        "Hierarchical Ward": -2,
+        "BIRCH": -1
+      },
+      "reason": "Non-convex structure can favor graph methods over compact centroid objectives."
+    },
+    {
+      "id": "CLU-04",
+      "task": "clustering",
+      "when": [
+        {
+          "fact": "n_samples",
+          "op": "ge",
+          "value": 10000
+        }
+      ],
+      "effects": {
+        "BIRCH": 4,
+        "K-Means": 3,
+        "Hierarchical Ward": -3,
+        "Spectral Clustering": -3
+      },
+      "reason": "Large n increases pairwise/graph memory; BIRCH and K-Means are generally more scalable."
+    },
+    {
+      "id": "CLU-05",
+      "task": "clustering",
+      "when": [
+        {
+          "fact": "n_samples",
+          "op": "le",
+          "value": 1000
+        },
+        {
+          "fact": "features_per_sample",
+          "op": "lt",
+          "value": 0.2
+        }
+      ],
+      "effects": {
+        "Hierarchical Ward": 2,
+        "Spectral Clustering": 1,
+        "Gaussian Mixture": 1
+      },
+      "reason": "Smaller problems allow more expensive hierarchical, graph or covariance methods."
+    },
+    {
+      "id": "CLU-06",
+      "task": "clustering",
+      "when": [
+        {
+          "fact": "features_per_sample",
+          "op": "ge",
+          "value": 0.5
+        }
+      ],
+      "effects": {
+        "Gaussian Mixture": -3,
+        "K-Means": 1,
+        "BIRCH": 1
+      },
+      "reason": "Covariance estimation becomes difficult with many predictors relative to samples."
+    },
+    {
+      "id": "CLU-07",
+      "task": "clustering",
+      "when": [
+        {
+          "fact": "runtime_budget",
+          "op": "eq",
+          "value": "tight"
+        }
+      ],
+      "effects": {
+        "BIRCH": 3,
+        "K-Means": 3,
+        "Spectral Clustering": -3,
+        "Hierarchical Ward": -2
+      },
+      "reason": "Tight compute budgets favor scalable summaries and centroids."
+    },
+    {
+      "id": "CLU-08",
+      "task": "clustering",
+      "when": [
+        {
+          "fact": "prefer_interpretable",
+          "op": "eq",
+          "value": true
+        }
+      ],
+      "effects": {
+        "Hierarchical Ward": 2,
+        "K-Means": 2,
+        "Gaussian Mixture": 1
+      },
+      "reason": "Dendrograms, centers or component summaries can help explain clusters."
+    },
+    {
+      "id": "CLU-09",
+      "task": "clustering",
+      "when": [
+        {
+          "fact": "mean_abs_corr",
+          "op": "ge",
+          "value": 0.7
+        },
+        {
+          "fact": "samples_per_feature",
+          "op": "ge",
+          "value": 10
+        }
+      ],
+      "effects": {
+        "Gaussian Mixture": 2
+      },
+      "reason": "Correlated continuous structure may suit covariance-based components if enough samples exist."
+    },
+    {
+      "id": "ANO-01",
+      "task": "anomaly",
+      "when": [
+        {
+          "fact": "anomaly_pattern",
+          "op": "eq",
+          "value": "global"
+        }
+      ],
+      "effects": {
+        "IsolationForest": 4,
+        "LOF": -1
+      },
+      "reason": "Isolation by random partitions can be suitable for globally unusual observations."
+    },
+    {
+      "id": "ANO-02",
+      "task": "anomaly",
+      "when": [
+        {
+          "fact": "anomaly_pattern",
+          "op": "eq",
+          "value": "local"
+        }
+      ],
+      "effects": {
+        "LOF": 5,
+        "IsolationForest": 1
+      },
+      "reason": "Local density anomalies favor relative neighborhood density."
+    },
+    {
+      "id": "ANO-03",
+      "task": "anomaly",
+      "when": [
+        {
+          "fact": "anomaly_pattern",
+          "op": "eq",
+          "value": "boundary"
+        }
+      ],
+      "effects": {
+        "OneClassSVM": 4
+      },
+      "reason": "A nonlinear boundary model can suit a novelty-style pattern, subject to tuning."
+    },
+    {
+      "id": "ANO-04",
+      "task": "anomaly",
+      "when": [
+        {
+          "fact": "anomaly_pattern",
+          "op": "eq",
+          "value": "elliptical"
+        }
+      ],
+      "effects": {
+        "EllipticEnvelope": 5,
+        "IsolationForest": 1
+      },
+      "reason": "A roughly unimodal elliptical distribution can favor a robust covariance detector."
+    },
+    {
+      "id": "ANO-05",
+      "task": "anomaly",
+      "when": [
+        {
+          "fact": "n_samples",
+          "op": "ge",
+          "value": 10000
+        }
+      ],
+      "effects": {
+        "IsolationForest": 3,
+        "OneClassSVM": -3,
+        "LOF": -1
+      },
+      "reason": "Isolation Forest is often a practical scalable option; kernels and neighbor search may be costly."
+    },
+    {
+      "id": "ANO-06",
+      "task": "anomaly",
+      "when": [
+        {
+          "fact": "features_per_sample",
+          "op": "ge",
+          "value": 0.2
+        }
+      ],
+      "effects": {
+        "IsolationForest": 2,
+        "EllipticEnvelope": -4,
+        "LOF": -1
+      },
+      "reason": "Covariance and distance estimates can become unstable when dimension is high relative to sample size."
+    },
+    {
+      "id": "ANO-07",
+      "task": "anomaly",
+      "when": [
+        {
+          "fact": "median_abs_skew",
+          "op": "le",
+          "value": 0.5
+        },
+        {
+          "fact": "samples_per_feature",
+          "op": "ge",
+          "value": 10
+        },
+        {
+          "fact": "numeric_fraction",
+          "op": "eq",
+          "value": 1.0
+        }
+      ],
+      "effects": {
+        "EllipticEnvelope": 2
+      },
+      "reason": "Low marginal skew and adequate sample size weakly support covariance modeling; neither establishes multivariate normality."
+    },
+    {
+      "id": "ANO-08",
+      "task": "anomaly",
+      "when": [
+        {
+          "fact": "median_abs_skew",
+          "op": "ge",
+          "value": 2
+        }
+      ],
+      "effects": {
+        "EllipticEnvelope": -2,
+        "IsolationForest": 1
+      },
+      "reason": "Strong marginal skew is a caution for elliptical covariance assumptions."
+    },
+    {
+      "id": "ANO-09",
+      "task": "anomaly",
+      "when": [
+        {
+          "fact": "runtime_budget",
+          "op": "eq",
+          "value": "tight"
+        }
+      ],
+      "effects": {
+        "IsolationForest": 3,
+        "OneClassSVM": -3,
+        "EllipticEnvelope": -1
+      },
+      "reason": "Tight compute budgets favor practical fitting cost; validate actual latency."
+    },
+    {
+      "id": "ANO-10",
+      "task": "anomaly",
+      "when": [
+        {
+          "fact": "n_samples",
+          "op": "lt",
+          "value": 30
+        }
+      ],
+      "effects": {
+        "LOF": -2,
+        "EllipticEnvelope": -2
+      },
+      "reason": "Very small samples make default neighborhood and robust covariance estimates unstable."
+    },
+    {
+      "id": "ANO-11",
+      "task": "anomaly",
+      "when": [
+        {
+          "fact": "prefer_interpretable",
+          "op": "eq",
+          "value": true
+        }
+      ],
+      "effects": {
+        "EllipticEnvelope": 2,
+        "LOF": 1
+      },
+      "reason": "Distances from a robust covariance center or local density ratios can be useful explanations when assumptions hold."
+    }
+  ]
+}

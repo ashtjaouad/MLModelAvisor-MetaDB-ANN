@@ -1,0 +1,7 @@
+# Prediction-only hybrid advisor (no TensorFlow required).
+numpy>=1.26,<3
+pandas>=2.1,<4
+scipy>=1.11,<2
+scikit-learn>=1.4,<2
+joblib>=1.3,<2
+h5py>=3.10,<4
